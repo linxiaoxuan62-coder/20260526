@@ -42,9 +42,10 @@ let lastUpdated = "";
 let sidebarHoveredStation = null;
 
 // 使用氣象署 API (O-A0002-001)
-const apiUrl = 'https://opendata.cwa.gov.tw/api/v1/rest/datastore/O-A0002-001?Authorization=rdec-key-123-45678-011121314';
+// 在 apiUrl 後方加入 CountyName 參數，讓伺服器端直接過濾台北市資料，大幅減少下載大小
+const apiUrl = 'https://opendata.cwa.gov.tw/api/v1/rest/datastore/O-A0002-001?Authorization=rdec-key-123-45678-011121314&parameterName=' + encodeURIComponent('縣市') + '&parameterValue=' + encodeURIComponent('臺北市');
 // 使用公共的 CORS 代理伺服器 (CORS Proxy)
-const proxyUrl = 'https://corsproxy.io/?';
+const proxyUrl = 'https://api.allorigins.win/raw?url='; // 更換一個有時較穩定的代理
 
 function setup() {
   // 建立全螢幕畫布
@@ -158,9 +159,12 @@ function drawSidebar() {
   let startY = 90;
   let itemHeight = 22;
   
-  textSize(13);
-  for (let i = 0; i < rainData.length; i++) {
-    let s = rainData[i];
+  // 只顯示有數值的測站，避免列表過長
+  let displayList = rainData.filter(s => parseFloat(s.RainfallElement.Now.Precipitation) >= 0);
+
+  textSize(12);
+  for (let i = 0; i < displayList.length; i++) {
+    let s = displayList[i];
     let y = startY + i * itemHeight;
     let rainVal = parseFloat(s.RainfallElement.Now.Precipitation);
 
@@ -181,12 +185,12 @@ function drawSidebar() {
   fill(255);
   text("圖例說明：", 20, legendY);
   
-  fill(255, 0, 0);
+  fill(150, 0, 0);
   ellipse(30, legendY + 20, 10, 10);
   fill(255);
   text("> 10mm (大雨)", 45, legendY + 25);
   
-  fill(255, 255, 255);
+  fill(255, 50, 50);
   ellipse(30, legendY + 45, 10, 10);
   fill(255);
   text("<= 10mm (普通)", 45, legendY + 50);
