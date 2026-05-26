@@ -134,7 +134,10 @@ function draw() {
   // --- 3. 繪製右上角天氣效果 ---
   drawWeatherEffect();
 
-  // --- 4. 繪製 Tooltip ---
+  // --- 4. 繪製中間上方日期時間 ---
+  drawDateTime();
+
+  // --- 5. 繪製 Tooltip ---
   if (mapHoveredStation) {
     drawTooltip(mouseX, mouseY, mapHoveredStation);
   }
@@ -236,6 +239,26 @@ function drawWeatherEffect() {
       line(x1, y1, x2, y2);
     }
   }
+  pop();
+}
+
+function drawDateTime() {
+  push();
+  let now = new Date();
+  let dateStr = now.toLocaleDateString();
+  let timeStr = now.toLocaleTimeString();
+  let fullStr = `${dateStr} ${timeStr}`;
+
+  textAlign(CENTER, TOP);
+  textSize(18);
+  fill(0, 0, 0, 120); // 半透明背景以增強文字可讀性
+  noStroke();
+  let w = textWidth(fullStr) + 40;
+  // 在中間上方繪製圓角矩形框
+  rect(width / 2 - w / 2, 15, w, 35, 10);
+
+  fill(255); // 白色文字
+  text(fullStr, width / 2, 22);
   pop();
 }
 
